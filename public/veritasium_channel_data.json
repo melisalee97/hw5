@@ -1,0 +1,20 @@
+{
+  "channelId": "UCD6VugMZKRh53yz4EW4DJHg",
+  "channelUrl": "https://www.youtube.com/@veritasium",
+  "videoCount": 10,
+  "videos": [
+    {
+      "videoId": "sample1",
+      "title": "Sample Video 1 - Veritasium",
+      "description": "Sample description. Run the app with YOUTUBE_API_KEY set to download real data.",
+      "transcript": "Sample transcript when available.",
+      "duration": "10m 30s",
+      "releaseDate": "2024-01-15T00:00:00.000Z",
+      "viewCount": 1000000,
+      "likeCount": 50000,
+      "commentCount": 2500,
+      "videoUrl": "https://www.youtube.com/watch?v=sample1",
+      "thumbnailUrl": "https://i.ytimg.com/vi/sample1/hqdefault.jpg"
+    }
+  ]
+}

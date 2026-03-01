@@ -1,6 +1,38 @@
 # Chat App
 
-A React chatbot with Gemini AI, web search, user auth, MongoDB persistence, and client-side data analysis. Glassmorphism UI with streaming responses, CSV upload, and code execution.
+A React chatbot with Gemini AI, web search, user auth, MongoDB persistence, and client-side data analysis. Glassmorphism UI with streaming responses, CSV upload, JSON channel data, and code execution.
+
+## New Features (Assignment — YouTube Channel Analysis)
+
+The following features were added for the Generative AI and Social Media course assignment:
+
+### JSON Chat Input
+
+- **Drag-and-drop or upload** a JSON file of YouTube channel data into the chat
+- The JSON is loaded into the conversation context and **saved locally** for the session so you can run tools on it later
+- Use the **📋 JSON** button or drag a `.json` file into the chat area
+- Expected format: `{ "videos": [ { "videoId", "title", "viewCount", "likeCount", "commentCount", "releaseDate", "thumbnailUrl", "videoUrl", ... } ] }`
+- Download channel data from the **YouTube Channel Download** tab, then drag it into the Chat tab
+
+### Chat Tools (YouTube Channel Analysis)
+
+When a channel JSON file is loaded, a **Chat Tools** panel appears above the input. The AI has access to these four tools (exact names for grading):
+
+| Tool Name | Purpose |
+|-----------|---------|
+| **compute_stats_json** | Computes mean, median, std, min, and max for any numeric field (view_count, like_count, comment_count, duration). Call when the user asks for statistics, average, or distribution. |
+| **plot_metric_vs_time** | Plots any numeric field (views, likes, comments) vs time for channel videos. Returns a React chart with enlarge and download buttons. |
+| **play_video** | Displays a clickable card with video title and thumbnail. Clicking opens the video in a new tab on YouTube. User specifies by title (e.g. "play the asbestos video"), ordinal (e.g. "play the first video"), or "most viewed". |
+| **generateImage** | Generates an image from a text prompt and optional anchor image (dragged in). Uses DALL-E 3. Displays the image in the chat with download and enlarge-on-click. |
+
+Each tool is explicitly defined and described in **`public/prompt_chat.txt`** so the AI knows what tools are available.
+
+### Prompt Engineering
+
+- The system prompt in **`public/prompt_chat.txt`** frames the AI as a **YouTube analyze assistant**
+- It explains that the AI receives **JSON files of YouTube channel data**
+- It describes the **tools** available for analysis and content generation
+- The AI persona (Lisa / Blackpink) serves as a teaching assistant for "Generative AI and Social Media" at Yale SOM
 
 ## How It Works
 
@@ -18,6 +50,8 @@ Create a `.env` file in the project root with:
 | `REACT_APP_GEMINI_API_KEY` | Yes | Frontend (baked in at build) | Google Gemini API key. Get one at [Google AI Studio](https://aistudio.google.com/apikey). |
 | `REACT_APP_MONGODB_URI` | Yes | Backend | MongoDB Atlas connection string. Format: `mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/` |
 | `REACT_APP_API_URL` | Production only | Frontend (baked in at build) | Full URL of the backend, e.g. `https://your-backend.onrender.com`. Leave blank for local dev (proxy handles it). |
+| `OPENAI_API_KEY` | For generateImage | Backend | OpenAI API key for DALL-E 3 image generation. Get at [platform.openai.com](https://platform.openai.com/api-keys). |
+| `YOUTUBE_API_KEY` | For YouTube tab | Backend | YouTube Data API v3 key for channel downloads. Enable at [Google Cloud Console](https://console.cloud.google.com/apis/library/youtube.googleapis.com). |
 
 The backend also accepts `MONGODB_URI` or `REACT_APP_MONGO_URI` as the MongoDB connection string if you prefer those names.
 
@@ -201,12 +235,26 @@ All packages are installed via `npm install`. Key dependencies:
 | `bcryptjs` | Password hashing |
 | `cors` | Cross-origin request headers |
 | `dotenv` | Load `.env` variables |
+| `openai` | DALL-E 3 image generation for `generateImage` tool |
+| `youtube-transcript` | Fetch video transcripts for channel downloads |
 
 ### Dev / Tooling
 
 | Package | Purpose |
 |---------|---------|
 | `concurrently` | Run frontend and backend with a single `npm start` |
+
+---
+
+## Submission (GitHub)
+
+Push your code to your GitHub repository and submit the URL to the assignment on Canvas.
+
+```bash
+git add .
+git commit -m "Add YouTube channel analysis features"
+git push origin main
+```
 
 ---
 
@@ -226,6 +274,8 @@ All packages are installed via `npm install`. Key dependencies:
 - **Tool routing logic** – The app automatically routes requests: client-side JS tools for simple stats, Python code execution for plots and complex models, Google Search for factual queries
 - **Markdown rendering** – AI responses render headers, lists, code blocks, tables, and links
 - **Image support** – Attach images via drag-and-drop, the 📎 button, or paste from clipboard (Ctrl+V)
+- **JSON channel data** – Drag JSON files of YouTube channel data into the chat; tools (stats, plots, play video, generate image) become available
+- **YouTube Channel Download tab** – Download channel data from any YouTube channel URL; save as JSON and use in Chat
 
 ## Chat System Prompt
 

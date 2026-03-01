@@ -1,0 +1,19 @@
+---
+description: Chat tools and language requirements for the chatapp
+alwaysApply: true
+---
+
+# Chat Tools & Conventions
+
+## Tool documentation
+- **Every Chat Tool** implemented in this app must be **explicitly defined and described** in `public/prompt_chat.txt`. This helps the AI understand what tools are available and when to use them.
+
+## Required tool names (exact for grading)
+Use these **exact** names when implementing or calling tools:
+- **generateImage** — image generation from text prompt and anchor image
+- **plot_metric_vs_time** — plot any numeric field (views, likes, comments, etc.) vs time for channel videos
+- **play_video** — play a video from channel data (title + thumbnail, opens in new tab)
+- **compute_stats_json** — mean, median, std, min, max for any numeric field in channel JSON
+
+## Language
+- All app and code must be in **English**: UI strings, comments, variable names, log messages, and documentation. User may communicate in other languages; the codebase stays English.

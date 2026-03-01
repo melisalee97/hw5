@@ -3,10 +3,13 @@ const express = require('express');
 const { MongoClient, ObjectId } = require('mongodb');
 const bcrypt = require('bcryptjs');
 const cors = require('cors');
+const { fetchChannelData } = require('./youtube');
+const OpenAI = require('openai');
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+// Increase JSON body size limit for base64 images (saveMessage, generate-image).
+app.use(express.json({ limit: '50mb' }));
 
 const URI = process.env.REACT_APP_MONGODB_URI || process.env.MONGODB_URI || process.env.REACT_APP_MONGO_URI;
 const DB = 'chatapp';
@@ -45,42 +48,56 @@ app.get('/api/status', async (req, res) => {
 
 // ── Users ────────────────────────────────────────────────────────────────────
 
-app.post('/api/users', async (req, res) => {
+const handleCreateUser = async (req, res) => {
   try {
-    const { username, password, email } = req.body;
-    if (!username || !password)
-      return res.status(400).json({ error: 'Username and password required' });
-    const name = String(username).trim().toLowerCase();
-    const existing = await db.collection('users').findOne({ username: name });
-    if (existing) return res.status(400).json({ error: 'Username already exists' });
+    const { email, password, firstName, lastName } = req.body;
+    if (!email || !password)
+      return res.status(400).json({ error: 'Email and password required' });
+    if (!firstName || !lastName)
+      return res.status(400).json({ error: 'First name and last name required' });
+    const emailNorm = String(email).trim().toLowerCase();
+    const existing = await db.collection('users').findOne({ username: emailNorm });
+    if (existing) return res.status(400).json({ error: 'Email already registered' });
     const hashed = await bcrypt.hash(password, 10);
     await db.collection('users').insertOne({
-      username: name,
+      username: emailNorm,
       password: hashed,
-      email: email ? String(email).trim().toLowerCase() : null,
+      email: emailNorm,
+      firstName: String(firstName).trim(),
+      lastName: String(lastName).trim(),
       createdAt: new Date().toISOString(),
     });
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+};
 
-app.post('/api/users/login', async (req, res) => {
+const handleLogin = async (req, res) => {
   try {
-    const { username, password } = req.body;
-    if (!username || !password)
-      return res.status(400).json({ error: 'Username and password required' });
-    const name = username.trim().toLowerCase();
-    const user = await db.collection('users').findOne({ username: name });
+    const { email, password } = req.body;
+    if (!email || !password)
+      return res.status(400).json({ error: 'Email and password required' });
+    const emailNorm = email.trim().toLowerCase();
+    const user = await db.collection('users').findOne({ username: emailNorm });
     if (!user) return res.status(401).json({ error: 'User not found' });
     const ok = await bcrypt.compare(password, user.password);
     if (!ok) return res.status(401).json({ error: 'Invalid password' });
-    res.json({ ok: true, username: name });
+    res.json({
+      ok: true,
+      username: emailNorm,
+      firstName: user.firstName || null,
+      lastName: user.lastName || null,
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+};
+
+app.post('/api/users', handleCreateUser);
+app.post('/api/users/login', handleLogin);
+app.post('/users', handleCreateUser);
+app.post('/users/login', handleLogin);
 
 // ── Sessions ─────────────────────────────────────────────────────────────────
 
@@ -173,6 +190,66 @@ app.post('/api/messages', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// ── YouTube Channel Download ──────────────────────────────────────────────────
+
+const handleYoutubeChannel = async (req, res) => {
+  try {
+    const { channelUrl, maxVideos = 10 } = req.body;
+    if (!channelUrl) return res.status(400).json({ error: 'channelUrl required' });
+    const max = Math.min(Math.max(parseInt(maxVideos, 10) || 10, 1), 100);
+    res.setHeader('Content-Type', 'application/x-ndjson');
+    res.flushHeaders?.();
+    const send = (obj) => res.write(JSON.stringify(obj) + '\n');
+    const data = await fetchChannelData(channelUrl, max, (p) => send({ type: 'progress', ...p }));
+    send({ type: 'done', data });
+  } catch (err) {
+    if (!res.headersSent) return res.status(500).json({ error: err.message });
+    res.write(JSON.stringify({ type: 'error', error: err.message }) + '\n');
+  } finally {
+    res.end();
+  }
+};
+
+app.post('/api/youtube/channel', handleYoutubeChannel);
+app.post('/youtube/channel', handleYoutubeChannel);
+
+// ── Image generation (DALL-E 3) ───────────────────────────────────────────────
+
+const handleGenerateImage = async (req, res) => {
+  try {
+    const { prompt, anchorImageBase64, anchorMimeType } = req.body;
+    if (!prompt || typeof prompt !== 'string') {
+      return res.status(400).json({ error: 'prompt required' });
+    }
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      return res.status(503).json({ error: 'OPENAI_API_KEY not configured. Add it to .env for image generation.' });
+    }
+    const openai = new OpenAI({ apiKey });
+    const finalPrompt = anchorImageBase64
+      ? `Create an image based on the user's reference and their request: ${prompt}`
+      : prompt;
+    const response = await openai.images.generate({
+      model: 'dall-e-3',
+      prompt: finalPrompt,
+      n: 1,
+      size: '1024x1024',
+      response_format: 'b64_json',
+      quality: 'standard',
+    });
+    const imageBase64 = response.data?.[0]?.b64_json;
+    if (!imageBase64) {
+      return res.status(500).json({ error: 'No image returned from OpenAI' });
+    }
+    res.json({ imageBase64, mimeType: 'image/png', prompt: finalPrompt });
+  } catch (err) {
+    console.error('[generate-image]', err);
+    res.status(500).json({ error: err.message || 'Image generation failed' });
+  }
+};
+
+app.post('/api/generate-image', handleGenerateImage);
 
 app.get('/api/messages', async (req, res) => {
   try {

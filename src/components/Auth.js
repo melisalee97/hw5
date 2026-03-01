@@ -4,7 +4,8 @@ import './Auth.css';
 
 export default function Auth({ onLogin }) {
   const [mode, setMode] = useState('login');
-  const [username, setUsername] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -15,17 +16,19 @@ export default function Auth({ onLogin }) {
     setError('');
     setLoading(true);
     try {
-      const name = username.trim().toLowerCase();
+      const emailTrim = email.trim().toLowerCase();
       if (mode === 'create') {
-        await createUser(name, password, email.trim());
+        await createUser(emailTrim, password, firstName.trim(), lastName.trim());
         setError('');
         setMode('login');
         setPassword('');
-        setEmail('');
+        setEmail(emailTrim);
+        setFirstName('');
+        setLastName('');
       } else {
-        const user = await findUser(name, password);
+        const user = await findUser(emailTrim, password);
         if (!user) throw new Error('User not found or invalid password');
-        onLogin(user.username);
+        onLogin(user);
       }
     } catch (err) {
       try {
@@ -47,24 +50,34 @@ export default function Auth({ onLogin }) {
           <p className="auth-subtitle">Yale · Modern</p>
         </div>
         <form onSubmit={handleSubmit} className="auth-form">
-          <input
-            type="text"
-            placeholder="Username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-            autoComplete="username"
-          />
           {mode === 'create' && (
-            <input
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-            />
+            <>
+              <input
+                type="text"
+                placeholder="First Name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                required
+                autoComplete="given-name"
+              />
+              <input
+                type="text"
+                placeholder="Last Name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                required
+                autoComplete="family-name"
+              />
+            </>
           )}
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+          />
           <input
             type="password"
             placeholder="Password"
@@ -74,11 +87,11 @@ export default function Auth({ onLogin }) {
             autoComplete={mode === 'create' ? 'new-password' : 'current-password'}
           />
           {error && (
-        <p className="auth-error">
-          {error}
-          {error.includes('already exists') && ' Try logging in instead.'}
-        </p>
-      )}
+            <p className="auth-error">
+              {error}
+              {error.includes('already registered') && ' Try logging in instead.'}
+            </p>
+          )}
           <button type="submit" disabled={loading}>
             {loading ? '...' : mode === 'login' ? 'Log in' : 'Create account'}
           </button>

@@ -1,16 +1,41 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { CSV_TOOL_DECLARATIONS } from './csvTools';
+import { CHANNEL_TOOL_DECLARATIONS } from './channelTools';
 
 const genAI = new GoogleGenerativeAI(process.env.REACT_APP_GEMINI_API_KEY || '');
 
-const MODEL = 'gemini-2.0-flash';
+const MODEL = 'gemini-2.5-flash';
 
-const SEARCH_TOOL = { googleSearch: {} };
 const CODE_EXEC_TOOL = { codeExecution: {} };
 
 export const CODE_KEYWORDS = /\b(plot|chart|graph|analyz|statistic|regression|correlat|histogram|visualiz|calculat|compute|run code|write code|execute|pandas|numpy|matplotlib|csv|data)\b/i;
 
 let cachedPrompt = null;
+
+const REQUEST_TIMEOUT_MS = 45000;
+
+async function withTimeout(promise) {
+  const timeout = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('Request timed out after 45 seconds. Please try again.')), REQUEST_TIMEOUT_MS)
+  );
+  return Promise.race([promise, timeout]);
+}
+
+async function retryOnQuota(fn, maxRetries = 2) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await withTimeout(fn());
+    } catch (err) {
+      const msg = err?.message || String(err);
+      const is429 = msg.includes('429') || msg.includes('quota') || msg.includes('Quota exceeded');
+      if (is429 && attempt < maxRetries) {
+        await new Promise((r) => setTimeout(r, 15000));
+      } else {
+        throw err;
+      }
+    }
+  }
+}
 
 async function loadSystemPrompt() {
   if (cachedPrompt) return cachedPrompt;
@@ -33,12 +58,16 @@ async function loadSystemPrompt() {
 // useCodeExecution: pass true to use codeExecution tool (CSV/analysis),
 //                   false (default) to use googleSearch tool.
 // Note: Gemini does not support both tools simultaneously.
-export const streamChat = async function* (history, newMessage, imageParts = [], useCodeExecution = false) {
-  const systemInstruction = await loadSystemPrompt();
-  const tools = useCodeExecution ? [CODE_EXEC_TOOL] : [SEARCH_TOOL];
+// userDisplayName: optional first name or "FirstName LastName" so the AI can address the user.
+export const streamChat = async function* (history, newMessage, imageParts = [], useCodeExecution = false, userDisplayName = null) {
+  let systemInstruction = await loadSystemPrompt();
+  if (userDisplayName && userDisplayName.trim()) {
+    systemInstruction += `\n\nThe user you are talking to is ${userDisplayName.trim()}. In your first message, greet them by name. Address them by name when appropriate.`;
+  }
+  const tools = useCodeExecution ? [CODE_EXEC_TOOL] : [];
   const model = genAI.getGenerativeModel({
     model: MODEL,
-    tools,
+    ...(tools.length ? { tools } : {}),
   });
 
   const baseHistory = history.map((m) => ({
@@ -66,7 +95,7 @@ export const streamChat = async function* (history, newMessage, imageParts = [],
     })),
   ].filter((p) => p.text !== undefined || p.inlineData !== undefined);
 
-  const result = await chat.sendMessageStream(parts);
+  const result = await retryOnQuota(() => chat.sendMessageStream(parts));
 
   // Stream text chunks for live display
   for await (const chunk of result.stream) {
@@ -127,9 +156,12 @@ export const streamChat = async function* (history, newMessage, imageParts = [],
 //
 // executeFn(toolName, args) → plain JS object with the result
 // Returns the final text response from the model.
-
-export const chatWithCsvTools = async (history, newMessage, csvHeaders, executeFn) => {
-  const systemInstruction = await loadSystemPrompt();
+// userDisplayName: optional so the AI can address the user by name.
+export const chatWithCsvTools = async (history, newMessage, csvHeaders, executeFn, userDisplayName = null) => {
+  let systemInstruction = await loadSystemPrompt();
+  if (userDisplayName && userDisplayName.trim()) {
+    systemInstruction += `\n\nThe user you are talking to is ${userDisplayName.trim()}. In your first message, greet them by name. Address them by name when appropriate.`;
+  }
   const model = genAI.getGenerativeModel({
     model: MODEL,
     tools: [{ functionDeclarations: CSV_TOOL_DECLARATIONS }],
@@ -158,7 +190,7 @@ export const chatWithCsvTools = async (history, newMessage, csvHeaders, executeF
     ? `[CSV columns: ${csvHeaders.join(', ')}]\n\n${newMessage}`
     : newMessage;
 
-  let response = (await chat.sendMessage(msgWithContext)).response;
+  let response = (await retryOnQuota(() => chat.sendMessage(msgWithContext))).response;
 
   // Accumulate chart payloads and a log of every tool call made
   const charts = [];
@@ -184,9 +216,84 @@ export const chatWithCsvTools = async (history, newMessage, csvHeaders, executeF
     }
 
     response = (
-      await chat.sendMessage([
-        { functionResponse: { name, response: { result: toolResult } } },
-      ])
+      await retryOnQuota(() =>
+        chat.sendMessage([
+          { functionResponse: { name, response: { result: toolResult } } },
+        ])
+      )
+    ).response;
+  }
+
+  return { text: response.text(), charts, toolCalls };
+};
+
+// ── Function-calling chat for Channel/YouTube JSON tools ───────────────────────
+// Same pattern as CSV tools but with channel tool declarations.
+// executeFn(toolName, args, context) → result (may be Promise for generateImage)
+// context: { videos, anchorImage }
+// userDisplayName: optional so the AI can address the user by name.
+export const chatWithChannelTools = async (
+  history,
+  newMessage,
+  _jsonSummary,
+  executeFn,
+  context,
+  userDisplayName = null
+) => {
+  let systemInstruction = await loadSystemPrompt();
+  if (userDisplayName?.trim()) {
+    systemInstruction += `\n\nThe user you are talking to is ${userDisplayName.trim()}. In your first message, greet them by name. Address them by name when appropriate.`;
+  }
+  const model = genAI.getGenerativeModel({
+    model: MODEL,
+    tools: [{ functionDeclarations: CHANNEL_TOOL_DECLARATIONS }],
+  });
+
+  const baseHistory = history.map((m) => ({
+    role: m.role === 'user' ? 'user' : 'model',
+    parts: [{ text: m.content || '' }],
+  }));
+
+  const chatHistory = systemInstruction
+    ? [
+        {
+          role: 'user',
+          parts: [{ text: `Follow these instructions in every response:\n\n${systemInstruction}` }],
+        },
+        { role: 'model', parts: [{ text: "Got it! I'll follow those instructions." }] },
+        ...baseHistory,
+      ]
+    : baseHistory;
+
+  const chat = model.startChat({ history: chatHistory });
+
+  let response = (await retryOnQuota(() => chat.sendMessage(newMessage))).response;
+
+  const charts = [];
+  const toolCalls = [];
+
+  for (let round = 0; round < 8; round++) {
+    const parts = response.candidates?.[0]?.content?.parts || [];
+    const funcCall = parts.find((p) => p.functionCall);
+    if (!funcCall) break;
+
+    const { name, args } = funcCall.functionCall;
+    console.log('[Channel Tool]', name, args);
+    const toolResult = await Promise.resolve(executeFn(name, args, context));
+    console.log('[Channel Tool result]', toolResult);
+
+    toolCalls.push({ name, args, result: toolResult });
+
+    if (toolResult?._chartType) {
+      charts.push(toolResult);
+    }
+
+    response = (
+      await retryOnQuota(() =>
+        chat.sendMessage([
+          { functionResponse: { name, response: { result: toolResult } } },
+        ])
+      )
     ).response;
   }
 

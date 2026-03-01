@@ -1,7 +1,11 @@
-const API = process.env.REACT_APP_API_URL || '';
+// Backend base URL. Empty = same origin; set REACT_APP_API_URL or we default to localhost:3001 so POST /users hits the API server
+const API = process.env.REACT_APP_API_URL || 'http://localhost:3001';
 
 const api = async (path, options = {}) => {
-  const res = await fetch(`${API}${path}`, {
+  const base = API.replace(/\/$/, '');
+  const p = path.startsWith('/') ? path : `/${path}`;
+  const url = path.startsWith('http') ? path : `${base}${p}`;
+  const res = await fetch(url, {
     headers: { 'Content-Type': 'application/json', ...options.headers },
     ...options,
   });
@@ -12,19 +16,25 @@ const api = async (path, options = {}) => {
 
 // ── Users ────────────────────────────────────────────────────────────────────
 
-export const createUser = async (username, password, email = '') => {
-  await api('/api/users', {
+export const createUser = async (email, password, firstName, lastName) => {
+  await api('/users', {
     method: 'POST',
-    body: JSON.stringify({ username, password, email }),
+    body: JSON.stringify({ email, password, firstName, lastName }),
   });
 };
 
-export const findUser = async (username, password) => {
-  const data = await api('/api/users/login', {
+export const findUser = async (email, password) => {
+  const data = await api('/users/login', {
     method: 'POST',
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ email, password }),
   });
-  return data.ok ? { username: data.username } : null;
+  return data.ok
+    ? {
+        username: data.username,
+        firstName: data.firstName || null,
+        lastName: data.lastName || null,
+      }
+    : null;
 };
 
 // ── Sessions ─────────────────────────────────────────────────────────────────

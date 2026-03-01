@@ -604,6 +604,12 @@
   cursor: not-allowed;
 }
 
+.attach-json-btn {
+  width: auto;
+  padding: 0 0.6rem;
+  font-size: 0.75rem;
+}
+
 .chat-input-row input {
   flex: 1;
   padding: 0.82rem 1rem;
@@ -974,4 +980,379 @@
 
 .chat-empty-state p {
   margin: 0;
+}
+
+/* ── Metric vs Time chart ──────────────────────────────────────────────────── */
+.metric-vs-time-wrap {
+  margin: 1rem 0 0.4rem;
+  padding: 1rem 0.5rem 0.5rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.metric-vs-time-wrap.enlarged {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  margin: 0;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.9);
+  border-radius: 0;
+}
+
+.metric-vs-time-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.45);
+  text-transform: uppercase;
+  margin: 0 0 0.6rem 0.5rem;
+}
+
+.metric-vs-time-chart-click {
+  cursor: pointer;
+  min-height: 200px;
+}
+
+.metric-vs-time-tooltip {
+  background: rgba(15, 15, 35, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.82rem;
+  color: #e2e8f0;
+}
+
+.metric-vs-time-tooltip-label { margin: 0 0 0.4rem; font-weight: 700; color: #fff; }
+.metric-vs-time-tooltip p { margin: 0.15rem 0; }
+
+.metric-vs-time-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0 0.5rem;
+}
+
+.metric-vs-time-btn {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.metric-vs-time-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.metric-vs-time-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  cursor: pointer;
+}
+
+/* ── Play video card ───────────────────────────────────────────────────────── */
+.play-video-card {
+  margin: 1rem 0 0.4rem;
+  display: inline-block;
+  max-width: 360px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.play-video-card.enlarged {
+  position: fixed;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 101;
+  max-width: 480px;
+}
+
+.play-video-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.play-video-thumb-wrap {
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+}
+
+.play-video-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.play-video-play-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  color: white;
+  font-size: 3rem;
+  opacity: 0.9;
+  transition: opacity 0.2s;
+}
+
+.play-video-link:hover .play-video-play-icon {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.play-video-title {
+  display: block;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.play-video-actions {
+  padding: 0.4rem 0.85rem 0.65rem;
+}
+
+.play-video-btn {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+}
+
+.play-video-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  cursor: pointer;
+}
+
+/* ── Enlargeable image (generated) ─────────────────────────────────────────── */
+.enlargeable-image-wrap {
+  margin: 1rem 0 0.4rem;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.enlargeable-image-thumb {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.enlargeable-image-thumb:hover {
+  transform: scale(1.02);
+}
+
+.enlargeable-image-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.enlargeable-image-btn {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+}
+
+.enlargeable-image-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+}
+
+.enlargeable-image-modal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 101;
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.enlargeable-image-modal img {
+  max-width: 90vw;
+  max-height: 80vh;
+  border-radius: 10px;
+}
+
+.enlargeable-image-prompt {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+.enlargeable-image-download-modal {
+  padding: 0.5rem 1rem;
+  background: rgba(129, 140, 248, 0.8);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ── Chat Tools panel (when JSON loaded) ───────────────────────────────────── */
+.chat-tools-panel {
+  margin: 0 1rem 1rem;
+  padding: 1rem 1.1rem;
+  background: linear-gradient(135deg, rgba(129, 140, 248, 0.12) 0%, rgba(99, 102, 241, 0.08) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.chat-tools-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.9rem;
+}
+
+.chat-tools-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+  letter-spacing: 0.02em;
+}
+
+.chat-tools-subtitle {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.chat-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.65rem;
+}
+
+.chat-tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.65rem 0.85rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.chat-tool-btn:hover {
+  background: rgba(129, 140, 248, 0.2);
+  border-color: rgba(129, 140, 248, 0.4);
+}
+
+.chat-tool-icon {
+  font-size: 1.2rem;
+}
+
+.chat-tool-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  color: #a5b4fc;
+}
+
+.chat-tool-desc {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ── JSON file badge ──────────────────────────────────────────────────────── */
+.msg-json-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(129, 140, 248, 0.15);
+  border-radius: 6px;
+}
+
+.json-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  background: rgba(129, 140, 248, 0.12);
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.json-chip-remove {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 0 0.2rem;
+}
+
+.json-error-msg {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.82rem;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+}
+
+.json-error-msg button {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 0;
 }

@@ -1,0 +1,171 @@
+.youtube-download-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #0d1117;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.youtube-sidebar {
+  width: 268px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.04);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+.youtube-sidebar .sidebar-top {
+  padding: 1.4rem 1rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.youtube-sidebar .sidebar-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  color: #fff;
+}
+
+.youtube-sidebar .sidebar-footer {
+  margin-top: auto;
+  padding: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.youtube-sidebar .sidebar-username {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.youtube-sidebar .sidebar-logout {
+  padding: 0.4rem 0.7rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.youtube-sidebar .sidebar-logout:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.youtube-main {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+.youtube-card {
+  max-width: 520px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 2rem;
+}
+
+.youtube-card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.4rem;
+}
+
+.youtube-description {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.youtube-form label {
+  display: block;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.youtube-form label input {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.6rem 0.85rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.youtube-form label input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.youtube-download-btn {
+  padding: 0.75rem 1.5rem;
+  background: #238636;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+.youtube-download-btn:hover:not(:disabled) {
+  background: #2ea043;
+}
+
+.youtube-download-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.youtube-progress-container {
+  margin-top: 1rem;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.youtube-progress-bar {
+  height: 100%;
+  background: #238636;
+  transition: width 0.2s;
+}
+
+.youtube-error {
+  margin-top: 1rem;
+  color: #f85149;
+  font-size: 0.9rem;
+}
+
+.youtube-result {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.youtube-success {
+  color: #3fb950;
+  margin-bottom: 0.75rem;
+}
+
+.youtube-save-btn {
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.youtube-save-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
